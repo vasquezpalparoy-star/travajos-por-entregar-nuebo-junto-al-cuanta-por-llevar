@@ -525,6 +525,57 @@
             };
         }
 
+        let shareJobAttempt = 0;
+        window.shareJobLink = async function(id) {
+            const job = owner && api && records.find(r => r.id === id);
+            if (!job) return;
+            const accountId = owner.id;
+            const draft = document.getElementById('share-job');
+            const status = document.getElementById('share-job-status');
+            const actions = document.getElementById('share-job-actions');
+            const field = document.getElementById('share-job-url');
+            const link = document.getElementById('share-job-wa');
+            const revoke = document.getElementById('share-job-revoke');
+            const current = ++shareJobAttempt;
+            const active = () => current === shareJobAttempt && draft.open && owner?.id === accountId;
+            const clear = () => {actions.classList.add('hidden'); field.value=''; link.removeAttribute('href');};
+            clear();
+            draft.onclose = () => { ++shareJobAttempt; clear(); revoke.onclick=null; };
+            status.textContent = 'Preparando enlace…';
+            if (!draft.open) draft.showModal();
+            try {
+                const {data: token, error} = await api.rpc('grafiplot_consulta_gestionar', {p_pedido:id,p_accion:'abrir'});
+                if (!active()) return;
+                if (error || !/^[0-9a-f]{64}$/.test(token ?? '')) throw new Error();
+                const destination = new URL('consulta.html', location.href);
+                destination.hash = token;
+                field.value = destination.href;
+                field.onclick = () => field.select();
+                let phone = String(job.celular || '').replace(/\D/g,'');
+                if (/^9[0-9]{8}$/.test(phone)) phone = '51' + phone;
+                if (!/^[1-9][0-9]{9,14}$/.test(phone)) phone = '';
+                const whatsapp = new URL('https://wa.me/' + phone);
+                whatsapp.searchParams.set('text','Hola, te compartimos el detalle de tu trabajo en Grafiplot: ' + destination.href);
+                link.href = whatsapp.href;
+                status.textContent = phone ? 'Verifica el destinatario en WhatsApp antes de enviar.' : 'Elige en WhatsApp el contacto del cliente.';
+                actions.classList.remove('hidden');
+                revoke.disabled=false;
+                revoke.onclick = async () => {
+                    if (!active() || !confirm('¿Desactivar el enlace anterior de este trabajo? El cliente ya no podrá abrirlo.')) return;
+                    revoke.disabled=true;
+                    try {
+                        const {error: failure} = await api.rpc('grafiplot_consulta_gestionar',{p_pedido:id,p_accion:'desactivar'});
+                        if (failure) throw failure;
+                        if (active()) { clear(); status.textContent='Enlace desactivado.'; }
+                    } catch {
+                        if (active()) status.textContent='No se confirmó la desactivación. Intenta de nuevo.';
+                    } finally { if (active()) revoke.disabled=false; }
+                };
+            } catch {
+                if (active()) status.textContent='No se pudo preparar el enlace. Vuelve a intentarlo.';
+            }
+        };
+
         async function refreshRecords() {
             if (!api || !owner) return;
             const {data, error} = await api.from('pedidos_pendientes')
@@ -1329,6 +1380,7 @@
                         </div>
                     </div>
                     
+                    <button type="button" onclick="shareJobLink('${record.id}')" class="mb-3 w-full rounded-xl bg-green-700 p-3 text-xs font-bold text-white">Enviar enlace por WhatsApp</button>
                     <div class="grid grid-cols-2 gap-2 mb-3">
                         <button type="button" onclick="openDebtEditor('${record.id}', 'paid')" ${Number(record.pago || 0) >= Number(record.precio || 0) ? 'disabled' : ''} class="bg-green-700 text-white font-bold p-3 rounded-xl text-xs disabled:opacity-40">✓ Marcar pagado · Deuda cero</button>
                         <button type="button" onclick="openDebtEditor('${record.id}', 'edit')" class="bg-amber-100 text-amber-900 font-bold p-3 rounded-xl text-xs">✎ Editar deuda</button>
@@ -1560,7 +1612,8 @@
                                     ${falta ? 'DEUDA: S/ ' + Math.abs(saldo).toFixed(2) : 'PAGADO · S/ 0.00 de deuda'}
                                 </div>
                             </div>
-                            <div class="flex gap-1">
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" onclick="shareJobLink('${r.id}')" class="rounded-lg bg-green-700 px-3 py-2 text-xs font-bold text-white">Enviar enlace por WhatsApp</button>
                                 <button onclick="editRecord('${r.id}')" class="bg-blue-100 hover:bg-blue-200 text-blue-700 p-2 rounded-lg transition-colors text-xs font-bold" title="Editar">
                                     ✏️
                                 </button>
@@ -1797,6 +1850,18 @@
             }
         });
     </script>
+<dialog id="share-job" class="rounded-2xl p-5 w-[min(92vw,30rem)] shadow-xl backdrop:bg-black/45" aria-labelledby="share-job-title">
+  <h2 id="share-job-title" class="font-black text-lg text-slate-900">Compartir detalle del trabajo</h2>
+  <p class="text-sm my-2 text-slate-700">El enlace muestra solo este trabajo y sus montos. Quien lo reciba puede consultarlo, pero no editarlo. Envíalo únicamente al cliente.</p>
+  <p id="share-job-status" role="status" class="text-sm my-3 text-slate-700"></p>
+  <div id="share-job-actions" class="hidden">
+    <label class="block text-sm" for="share-job-url">Enlace de solo lectura</label>
+    <input id="share-job-url" readonly class="w-full border rounded-lg p-2 text-sm mb-3" autocomplete="off">
+    <a id="share-job-wa" target="_blank" rel="noopener noreferrer" class="block rounded-lg bg-green-700 text-white font-bold p-3 text-center">Abrir WhatsApp con el enlace</a>
+    <button type="button" id="share-job-revoke" class="text-sm underline text-red-700 mt-3">Desactivar enlace</button>
+  </div>
+  <form method="dialog" class="mt-4"><button class="text-sm p-2 rounded bg-slate-100">Cerrar</button></form>
+</dialog>
 </body>
 </html>
 

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://gyvztqpvgtinxoqhyfbw.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Detalle de tu trabajo | Grafiplot</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#eaf7f6;color:#112746;font:16px/1.5 system-ui,sans-serif}main{max-width:32rem;margin:clamp(1rem,6vw,3rem) auto;padding:0 1rem}
+header{font-size:1.1rem;letter-spacing:.08em;font-weight:850;border-bottom:1px solid #ccdbe0;padding-bottom:1rem}
+.card{background:#fff;border:1px solid #c1d7db;border-radius:20px;padding:clamp(1.1rem,5vw,1.75rem);box-shadow:0 8px 35px #163d4912}
+h1{font-size:1.6rem;line-height:1.15;margin:1rem 0 .75rem}.badge{background:#c5efea;display:inline-block;border-radius:99px;padding:.3rem .85rem;font-weight:700}
+ul{padding:0;list-style:none}li{padding:.35rem 0}dl{border-top:1px solid #ccdbe0;padding-top:.7rem;display:grid;gap:.35rem;margin-bottom:0}dl div{display:flex;justify-content:space-between;gap:.5rem;padding:.3rem .55rem}dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}.balance{background:#d7f4ef;border-radius:8px;font-weight:850}
+footer{border-top:1px solid #ccdbe0;margin-top:1.25rem;padding-top:1rem;text-align:center;color:#364e64;font-size:.9rem}
+</style>
+<script src="consulta.js" defer></script>
+</head>
+<body>
+<main><article class="card">
+<header>GRAFIPLOT</header>
+<h1>Detalle de tu trabajo</h1>
+<p id="mensaje" role="status">Cargando…</p>
+<section id="detalle" hidden aria-label="Estado y monto del trabajo">
+  <span class="badge" id="estado"></span>
+  <ul id="formatos"></ul>
+  <dl><div><dt>Total</dt><dd id="total"></dd></div><div><dt>Abono</dt><dd id="abono"></dd></div><div class="balance"><dt>Saldo por pagar</dt><dd id="saldo"></dd></div></dl>
+</section>
+<footer>Solo lectura</footer>
+</article></main>
+</body>
+</html>
