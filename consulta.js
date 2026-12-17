@@ -29,6 +29,10 @@ const consultaMonto = n => 'S/ ' + Number(n).toFixed(2);
       lista.append(li);
     }
     for (const field of ['total','abono','saldo']) consultaGet(field).textContent = consultaMonto(p[field]);
+    if (typeof p.nota_cliente === 'string' && p.nota_cliente.trim()) {
+      consultaGet('nota-texto').textContent = p.nota_cliente;
+      consultaGet('nota-cliente').hidden = false;
+    }
     consultaGet('detalle').hidden = false;
     mensaje.hidden = true;
   } catch {

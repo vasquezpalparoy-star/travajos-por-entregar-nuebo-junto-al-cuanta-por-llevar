@@ -13,9 +13,10 @@ header{font-size:1.1rem;letter-spacing:.08em;font-weight:850;border-bottom:1px s
 .card{background:#fff;border:1px solid #c1d7db;border-radius:20px;padding:clamp(1.1rem,5vw,1.75rem);box-shadow:0 8px 35px #163d4912}
 h1{font-size:1.6rem;line-height:1.15;margin:1rem 0 .75rem}.badge{background:#c5efea;display:inline-block;border-radius:99px;padding:.3rem .85rem;font-weight:700}
 ul{padding:0;list-style:none}li{padding:.35rem 0}dl{border-top:1px solid #ccdbe0;padding-top:.7rem;display:grid;gap:.35rem;margin-bottom:0}dl div{display:flex;justify-content:space-between;gap:.5rem;padding:.3rem .55rem}dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}.balance{background:#d7f4ef;border-radius:8px;font-weight:850}
+.customer-note{border-top:1px solid #ccdbe0;margin-top:1rem;padding-top:.75rem}.customer-note h2{font-size:1rem;margin:0}.customer-note p{margin:.25rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
 footer{border-top:1px solid #ccdbe0;margin-top:1.25rem;padding-top:1rem;text-align:center;color:#364e64;font-size:.9rem}
 </style>
-<script src="consulta.js" defer></script>
+<script src="consulta.js?v=2" defer></script>
 </head>
 <body>
 <main><article class="card">
@@ -26,6 +27,7 @@ footer{border-top:1px solid #ccdbe0;margin-top:1.25rem;padding-top:1rem;text-ali
   <span class="badge" id="estado"></span>
   <ul id="formatos"></ul>
   <dl><div><dt>Total</dt><dd id="total"></dd></div><div><dt>Abono</dt><dd id="abono"></dd></div><div class="balance"><dt>Saldo por pagar</dt><dd id="saldo"></dd></div></dl>
+<aside id="nota-cliente" class="customer-note" hidden><h2>Nota para el cliente</h2><p id="nota-texto"></p></aside>
 </section>
 <footer>Solo lectura</footer>
 </article></main>
